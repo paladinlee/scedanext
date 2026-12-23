@@ -75,13 +75,39 @@ ul{list-style:none}
 .sub a:hover{background:rgba(46,91,71,.08);color:var(--green)}
 .nav-list .lang{margin-left:10px;padding:5px 15px;border:1.5px solid var(--teal);border-radius:999px;color:var(--teal)}
 .nav-list .lang:hover{background:var(--teal);color:#fff}
-.menu-btn{display:none;flex-shrink:0;white-space:nowrap;margin-left:auto;padding:8px 16px;background:#fff;border:1.5px solid var(--teal);border-radius:999px;color:var(--teal)}
+.menu-btn{display:none;flex-shrink:0;margin-left:auto;width:44px;height:44px;padding:0;background:none;border:0;border-radius:10px;place-content:center;gap:6px;transition:background .15s}
+.menu-btn:hover{background:rgba(46,91,71,.08)}
+.menu-btn span{display:block;width:24px;height:2px;border-radius:2px;background:var(--green);transition:transform .2s,opacity .2s}
+.menu-btn[aria-expanded="true"] span:nth-child(1){transform:translateY(8px) rotate(45deg)}
+.menu-btn[aria-expanded="true"] span:nth-child(2){opacity:0}
+.menu-btn[aria-expanded="true"] span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
 
 /* ---------- 主視覺 ---------- */
 .hero{position:relative;overflow:hidden;background:linear-gradient(100deg,#E3EBF5 0%,#E7EFF1 55%,#DDEBDD 100%)}
 .hero::after{content:"";position:absolute;top:0;bottom:0;right:0;width:min(64%,980px);background:var(--img-hero) right center/cover no-repeat;
   -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 38%);mask-image:linear-gradient(90deg,transparent 0,#000 38%)}
-.hero .wrap{position:relative;z-index:1;min-height:clamp(300px,27vw,450px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-block:48px}
+/* 霧氣：每團是一個放射漸層（不用 filter:blur，手機也順），只動 transform 與 opacity。
+   濃度調 --mist-alpha（0～1）；速度調 --mist-speed（1 為目前速度，2 慢一倍，0.5 快一倍）。 */
+.mist{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;--mist-alpha:.8;--mist-speed:1}
+.mist span{position:absolute;bottom:-40%;left:var(--x);width:var(--w);aspect-ratio:1.7;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,255,255,var(--mist-alpha)) 0,rgba(255,255,255,calc(var(--mist-alpha)*.5)) 45%,rgba(255,255,255,0) 100%);
+  opacity:0;will-change:transform,opacity;
+  animation:mist-rise calc(var(--t)*var(--mist-speed)) linear calc(var(--d)*var(--mist-speed)) infinite}
+.mist span:nth-child(1){--x:-8%;--w:40%;--t:8s;--d:-1s;--sway:10%}
+.mist span:nth-child(2){--x:20%;--w:32%;--t:10s;--d:-6s;--sway:-12%}
+.mist span:nth-child(3){--x:44%;--w:44%;--t:9s;--d:-3.5s;--sway:9%}
+.mist span:nth-child(4){--x:68%;--w:36%;--t:11s;--d:-8s;--sway:-10%}
+.mist span:nth-child(5){--x:8%;--w:50%;--t:13s;--d:-10s;--sway:14%}
+.mist span:nth-child(6){--x:34%;--w:30%;--t:7s;--d:-5s;--sway:-8%}
+.mist span:nth-child(7){--x:58%;--w:42%;--t:12s;--d:-2s;--sway:11%}
+@keyframes mist-rise{
+  0%{transform:translate3d(0,0,0) scale(.85);opacity:0}
+  15%{opacity:1}
+  60%{opacity:.8}
+  100%{transform:translate3d(var(--sway),-210%,0) scale(1.4);opacity:0}
+}
+@media (prefers-reduced-motion:reduce){.mist{display:none}}
+.hero .wrap{position:relative;z-index:2;min-height:clamp(300px,27vw,450px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-block:48px}
 .hero h1{font-family:var(--serif);font-weight:600;color:var(--green);font-size:clamp(1.7rem,3.3vw,3rem);line-height:1.35;letter-spacing:.02em;text-shadow:0 0 18px rgba(232,240,244,.9)}
 .hero p{margin-top:8px;font-size:clamp(1rem,1.5vw,1.3rem);color:#2F403A;text-shadow:0 0 14px rgba(232,240,244,.9)}
 .cta{display:inline-flex;align-items:center;gap:10px;margin-top:26px;padding:9px 22px;border:1.5px solid var(--teal);border-radius:999px;color:var(--teal);font-size:1.05rem;background:rgba(255,255,255,.35);transition:background .15s,color .15s}
@@ -159,7 +185,7 @@ dialog::backdrop{background:rgba(24,40,34,.45);-webkit-backdrop-filter:blur(3px)
 
 /* ---------- RWD ---------- */
 @media (max-width:1100px){
-  .menu-btn{display:block}
+  .menu-btn{display:grid}
   .nav{display:none;position:absolute;left:-24px;right:-24px;top:100%;padding:8px 24px 20px;background:#fff;box-shadow:0 14px 24px -12px rgba(34,49,43,.3)}
   .nav.open{display:block}
   .nav-list{flex-direction:column;align-items:stretch;gap:0}
@@ -215,7 +241,7 @@ dialog::backdrop{background:rgba(24,40,34,.45);-webkit-backdrop-filter:blur(3px)
         <span class="brand-name">永續循環經濟發展協進會－永循會<span>SCEDA</span></span>
       </span>
     </a>
-    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="nav">選單</button>
+    <button type="button" class="menu-btn" aria-label="選單" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
     <nav class="nav" id="nav" aria-label="主選單">
       <ul class="nav-list">
         <!-- 目前所在頁面的連結加上 aria-current="page" -->
@@ -245,6 +271,8 @@ dialog::backdrop{background:rgba(24,40,34,.45);-webkit-backdrop-filter:blur(3px)
      設計稿為單張主視覺。背景圖在 CSS 的 --img-hero；要改成後台可換圖時，
      在 <section class="hero"> 加上 style="--img-hero:url('image/BANNER01.jpg')" 即可覆蓋。 -->
 <section class="hero">
+  <!-- 霧氣動畫：純 CSS，七團霧由下往上飄；不需要時刪掉這個 div 即可 -->
+  <div class="mist" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
   <div class="wrap">
     <h1>引領永續發展，啟動循環經濟新契機</h1>
     <p>社團法人永續循環經濟發展協進會</p>
