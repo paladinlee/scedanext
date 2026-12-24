@@ -68,7 +68,9 @@ ul{list-style:none}
 .nav-list>li>a,.nav-list>li>button{display:block;padding:10px 13px;font-size:1rem;font-weight:500;background:none;border:0;color:inherit;border-radius:8px;white-space:nowrap;transition:background .15s,color .15s}
 .nav-list>li>a:hover,.nav-list>li>button:hover,.nav-list a[aria-current]{color:var(--green);background:rgba(46,91,71,.08)}
 .has-sub{position:relative}
-.has-sub>button::after{content:"";display:inline-block;margin-left:8px;border:5px solid transparent;border-top:6px solid var(--teal);border-bottom:0;vertical-align:2px}
+.has-sub>a::after{content:"";display:inline-block;margin-left:8px;border:5px solid transparent;border-top:6px solid var(--teal);border-bottom:0;vertical-align:2px}
+/* 「關於本會」文字本身是連到內頁的連結；右側箭頭鈕只在手機版出現，用來展開子選單 */
+.has-sub>.sub-btn{display:none}
 .sub{position:absolute;left:0;top:100%;min-width:170px;padding:8px;display:none;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 28px -10px rgba(34,49,43,.3)}
 .has-sub:hover .sub,.has-sub:focus-within .sub,.has-sub.open .sub{display:block}
 .sub a{display:block;padding:9px 12px;border-radius:8px}
@@ -190,6 +192,14 @@ dialog::backdrop{background:rgba(24,40,34,.45);-webkit-backdrop-filter:blur(3px)
   .nav.open{display:block}
   .nav-list{flex-direction:column;align-items:stretch;gap:0}
   .nav-list>li>a,.nav-list>li>button{width:100%;text-align:left;padding:13px 6px}
+  .has-sub{display:flex;flex-wrap:wrap;align-items:center}
+  .has-sub>a{flex:1;width:auto}
+  .has-sub>a::after{content:none}
+  .has-sub>.sub-btn{display:block;width:44px;height:44px;margin:0;padding:0;background:none;border:0;border-radius:8px;position:relative;flex-shrink:0}
+  .has-sub>.sub-btn:hover{background:rgba(46,91,71,.08)}
+  .has-sub>.sub-btn::after{content:"";position:absolute;left:50%;top:50%;margin:-3px 0 0 -5px;border:5px solid transparent;border-top:6px solid var(--teal);border-bottom:0;transition:transform .2s}
+  .has-sub.open>.sub-btn::after{transform:rotate(180deg) translateY(-3px)}
+  .has-sub>.sub{flex-basis:100%}
   .sub{position:static;border:0;box-shadow:none;padding:0 0 6px 14px}
   .has-sub:hover .sub,.has-sub:focus-within .sub{display:none}
   .has-sub.open .sub{display:block}
@@ -223,7 +233,7 @@ dialog::backdrop{background:rgba(24,40,34,.45);-webkit-backdrop-filter:blur(3px)
 <div class="util">
   <div class="wrap">
     <ul>
-      <li><a href="Default.aspx">回首頁</a></li>
+      <li><a href="index.html">回首頁</a></li>
       <li><a href="login.aspx">管理員登入</a></li>
       <li><a href="news_show.aspx?id=11518">永續循環經濟與綠色設計討論區</a></li>
     </ul>
@@ -234,7 +244,7 @@ dialog::backdrop{background:rgba(24,40,34,.45);-webkit-backdrop-filter:blur(3px)
      標誌使用原站圖檔（絕對網址，正式套用可改成 image/LOGO.png）；圖檔載不到時顯示後面的文字標誌。 -->
 <header class="site-header">
   <div class="wrap header-row">
-    <a class="brand" href="Default.aspx" aria-label="永續循環經濟發展協進會 回首頁">
+    <a class="brand" href="index.html" aria-label="永續循環經濟發展協進會 回首頁">
       <img class="logo" src="https://www.sceda.org.tw/image/LOGO.png" alt="永續循環經濟發展協進會 SCEDA" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
       <span class="brand-fallback" hidden>
         <svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="none" stroke="#4E9A52" stroke-width="3" stroke-dasharray="92 28" stroke-linecap="round" transform="rotate(-50 22 22)"/><path d="M22 33V21M22 23c-1-6-6-8-11-7 0 6 5 9 11 7zM22 20c1-6 6-8 11-7 0 6-5 9-11 7z" fill="#4E9A52" stroke="#4E9A52" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
@@ -245,13 +255,15 @@ dialog::backdrop{background:rgba(24,40,34,.45);-webkit-backdrop-filter:blur(3px)
     <nav class="nav" id="nav" aria-label="主選單">
       <ul class="nav-list">
         <!-- 目前所在頁面的連結加上 aria-current="page" -->
-        <li class="has-sub"><button type="button" aria-expanded="false">關於本會</button>
-          <ul class="sub">
-            <li><a href="about.aspx?view=0">成立歷程</a></li>
-            <li><a href="about.aspx?view=1">本會宗旨</a></li>
-            <li><a href="about.aspx?view=2">本會組織</a></li>
-            <li><a href="about.aspx?view=3">章程</a></li>
-            <li><a href="about.aspx?view=4">其他辦法</a></li>
+        <!-- 「關於本會」連到 about.html（成立歷程）；右側箭頭鈕在手機版展開子選單 -->
+        <li class="has-sub"><a href="about.html">關於本會</a>
+          <button type="button" class="sub-btn" aria-expanded="false" aria-controls="sub-about" aria-label="展開「關於本會」子選單"></button>
+          <ul class="sub" id="sub-about">
+            <li><a href="about.html">成立歷程</a></li>
+            <li><a href="about02.html">本會宗旨</a></li>
+            <li><a href="about03.html">本會組織</a></li>
+            <li><a href="about04.html">章程</a></li>
+            <li><a href="about05.html">其他辦法</a></li>
           </ul>
         </li>
         <li><a href="news_list.aspx">最新活動</a></li>
@@ -276,7 +288,7 @@ dialog::backdrop{background:rgba(24,40,34,.45);-webkit-backdrop-filter:blur(3px)
   <div class="wrap">
     <h1>引領永續發展，啟動循環經濟新契機</h1>
     <p>社團法人永續循環經濟發展協進會</p>
-    <a class="cta" href="about.aspx">了解更多
+    <a class="cta" href="about.html">了解更多
       <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12 12 2M5 2h7v7"/></svg>
     </a>
   </div>
@@ -386,7 +398,7 @@ dialog::backdrop{background:rgba(24,40,34,.45);-webkit-backdrop-filter:blur(3px)
     <div><span lang="en">Copyright © <span class="year">2026</span> Sustainable &amp; Circular Economy Development Association. All Rights Reserved.</span>
       <span class="sep">Email: <a href="mailto:sceda.tw@gmail.com">sceda.tw@gmail.com</a></span>
       <span class="sep">統一編號: 42454088</span>
-      <span class="sep">網站製作：方達科技</span></div>
+      <span class="sep">網站製作：三趨科技</span></div>
   </div>
 </footer>
 
